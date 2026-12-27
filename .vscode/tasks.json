@@ -1,0 +1,66 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Uno: Build",
+      "type": "process",
+      "command": "arduino-cli",
+      "args": [
+        "compile",
+        "--fqbn",
+        "arduino:avr:uno",
+        "${fileDirname}"
+      ],
+      "problemMatcher": "$gcc",
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      }
+    },
+    {
+      "label": "Uno: List boards",
+      "type": "process",
+      "command": "arduino-cli",
+      "args": [
+        "board",
+        "list"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Uno: Upload",
+      "type": "process",
+      "command": "arduino-cli",
+      "args": [
+        "upload",
+        "--fqbn",
+        "arduino:avr:uno",
+        "--port",
+        "${input:port}",
+        "${fileDirname}"
+      ],
+      "problemMatcher": [],
+      "dependsOn": "Uno: Build"
+    },
+    {
+      "label": "Uno: Serial Monitor",
+      "type": "process",
+      "command": "arduino-cli",
+      "args": [
+        "monitor",
+        "--port",
+        "${input:port}",
+        "--config",
+        "baudrate=9600"
+      ],
+      "problemMatcher": []
+    }
+  ],
+  "inputs": [
+    {
+      "id": "port",
+      "type": "promptString",
+      "description": "Arduino USB port from Uno: List boards (for example COM4)"
+    }
+  ]
+}
