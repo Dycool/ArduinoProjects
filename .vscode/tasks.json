@@ -4,63 +4,94 @@
     {
       "label": "Uno: Build",
       "type": "process",
-      "command": "arduino-cli",
+      "command": "python",
       "args": [
-        "compile",
-        "--fqbn",
-        "arduino:avr:uno",
-        "${fileDirname}"
+        "-u",
+        "${workspaceFolder}/.vscode/uno.py",
+        "build"
       ],
-      "problemMatcher": "$gcc",
+      "options": {
+        "env": {
+          "UNO_SKETCH": "${file}"
+        }
+      },
       "group": {
         "kind": "build",
         "isDefault": true
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      }
+    },
+    {
+      "label": "LED Hexagon: Run in RAM",
+      "type": "process",
+      "command": "python",
+      "args": ["-u", "${workspaceFolder}/.vscode/uno.py", "run", "${file}"],
+      "problemMatcher": []
+    },
+    {
+      "label": "LED Hexagon: Install interpreter (flash)",
+      "type": "process",
+      "command": "python",
+      "args": ["-u", "${workspaceFolder}/.vscode/uno.py", "install"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Uno: Upload standalone sketch (flash)",
+      "type": "process",
+      "command": "python",
+      "args": [
+        "-u",
+        "${workspaceFolder}/.vscode/uno.py",
+        "upload"
+      ],
+      "options": {
+        "env": {
+          "UNO_SKETCH": "${file}"
+        }
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
       }
     },
     {
       "label": "Uno: List boards",
       "type": "process",
-      "command": "arduino-cli",
+      "command": "python",
       "args": [
-        "board",
+        "-u",
+        "${workspaceFolder}/.vscode/uno.py",
         "list"
       ],
-      "problemMatcher": []
-    },
-    {
-      "label": "Uno: Upload",
-      "type": "process",
-      "command": "arduino-cli",
-      "args": [
-        "upload",
-        "--fqbn",
-        "arduino:avr:uno",
-        "--port",
-        "${input:port}",
-        "${fileDirname}"
-      ],
       "problemMatcher": [],
-      "dependsOn": "Uno: Build"
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      }
     },
     {
       "label": "Uno: Serial Monitor",
       "type": "process",
-      "command": "arduino-cli",
+      "command": "python",
       "args": [
-        "monitor",
-        "--port",
-        "${input:port}",
-        "--config",
-        "baudrate=9600"
+        "-u",
+        "${workspaceFolder}/.vscode/uno.py",
+        "monitor"
       ],
-      "problemMatcher": []
-    }
-  ],
-  "inputs": [
-    {
-      "id": "port",
-      "type": "promptString",
-      "description": "Arduino USB port from Uno: List boards (for example COM4)"
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      }
     }
   ]
 }

@@ -1,0 +1,32 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "LED Hexagon: Run in RAM",
+      "type": "node-terminal",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "command": "python -u .vscode/uno.py run; if ($?) { exit 0 }",
+      "env": {
+        "UNO_SKETCH": "${file}"
+      }
+    },
+    {
+      "name": "Arduino: Check sketch and USB (no upload)",
+      "type": "node-terminal",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "command": "python -u .vscode/uno.py check; if ($?) { exit 0 }",
+      "env": {
+        "UNO_SKETCH": "${file}"
+      }
+    },
+    {
+      "name": "Arduino: Serial Monitor (9600 baud)",
+      "type": "node-terminal",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "command": "python -u .vscode/uno.py monitor"
+    }
+  ]
+}

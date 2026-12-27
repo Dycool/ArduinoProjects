@@ -1,0 +1,13 @@
+wait 1500
+note 4 250 550
+wait 450
+note 5 500 550
+wait 450
+note 8 1000 550
+wait 450
+note 9 2000 550
+wait 450
+note 7 3000 550
+wait 450
+note 6 4000 550
+wait 450
