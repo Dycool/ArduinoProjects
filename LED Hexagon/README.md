@@ -12,6 +12,21 @@ O [intérprete](Interpreter.ino) fica na flash. Usa a tarefa **LED Hexagon: Inst
 
 Os ficheiros `.ino` originais são versões autónomas. Ao executar um deles em RAM, o lançador abre o ficheiro `.hexagon` com o mesmo nome. Edita esse ficheiro para alterar o programa em RAM.
 
+## Converter música
+
+Em **Terminal → Run Task**, escolhe **LED Hexagon: Convert MIDI or MP3** e seleciona um ficheiro local `.mid`, `.midi` ou `.mp3`. Para instalar as dependências do [conversor](SongConverter/convert.py), usa `python -m pip install mido numpy soundfile`.
+
+Abre o ficheiro gerado em `SongConverter/<nome da música>/` e escolhe **LED Hexagon: Run in RAM**. Se a música ultrapassar 200 instruções, executa cada parte numerada por ordem. Cada parte requer um novo envio para a RAM.
+
+O piezo toca uma nota de cada vez e o respetivo LED acende em simultâneo.
+
+- **MIDI** guarda as notas e os tempos. O conversor escolhe a nota mais aguda de cada acorde, ignora a percussão do canal 10 e acompanha as mudanças de andamento.
+- **MP3** guarda áudio gravado. O conversor estima a frequência dominante a cada 40 ms. Gravações com uma melodia isolada dão melhores resultados. Se houver vários instrumentos, a nota escolhida pode acompanhar o baixo ou outro instrumento.
+
+## Botão durante a música
+
+Em Jingle Bells e nos programas compostos apenas por `note` e `wait`, um toque pausa a música e apaga o LED. Outro toque isolado retoma no mesmo ponto. Para parar, dá dois toques no espaço de 400 ms, mesmo com a música em pausa. A pressão de 3 segundos continua a parar qualquer programa.
+
 ## Instruções
 
 Até 200 instruções, uma por linha. Usa `#` para comentários. Os tempos são inteiros em milissegundos até 65535. Os pinos dos LEDs vão de D3 a D9. O botão usa D2 e o piezo usa D10.

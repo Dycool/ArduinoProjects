@@ -1,0 +1,80 @@
+# B5 inicia. Carrega em B1..B4 conforme a cor acesa.
+inicio:
+clear
+mask yellow 21
+on b5 preparar
+wait 40
+goto inicio
+preparar:
+clear
+set r0 0
+# Descartar toques antigos e aguardar um intervalo aleatório.
+ronda:
+random r1 20
+add r1 12
+espera:
+on b1 erro
+on b2 erro
+on b3 erro
+on b4 erro
+wait 40
+sub r1 1
+ifge r1 1 espera
+random r2 3
+set r3 25
+ifge r2 3 amarelo
+ifge r2 2 verde
+ifge r2 1 azul
+mask red 31
+goto resposta
+azul:
+mask blue 31
+goto resposta
+verde:
+mask green 31
+goto resposta
+amarelo:
+mask yellow 31
+resposta:
+on b1 um
+on b2 dois
+on b3 tres
+on b4 quatro
+wait 40
+sub r3 1
+ifge r3 1 resposta
+goto erro
+um:
+ifge r2 1 erro
+goto certo
+dois:
+ifge r2 2 erro
+ifge r2 1 certo
+goto erro
+tres:
+ifge r2 3 erro
+ifge r2 2 certo
+goto erro
+quatro:
+ifge r2 3 certo
+erro:
+clear
+tone 200 300
+bar green r0
+wait 2000
+goto inicio
+certo:
+clear
+tone 1200 100
+add r0 20
+bar green r0
+wait 450
+clear
+ifge r0 100 vitoria
+goto ronda
+vitoria:
+mask green 31
+mask blue 31
+tone 1600 300
+wait 1500
+goto inicio

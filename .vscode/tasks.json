@@ -2,6 +2,13 @@
   "version": "2.0.0",
   "tasks": [
     {
+      "label": "LED Hexagon: Convert MIDI or MP3",
+      "type": "process",
+      "command": "python",
+      "args": ["${workspaceFolder}/LED Hexagon/SongConverter/convert.py"],
+      "problemMatcher": []
+    },
+    {
       "label": "Uno: Build",
       "type": "process",
       "command": "python",

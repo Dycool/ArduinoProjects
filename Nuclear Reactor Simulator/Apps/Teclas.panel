@@ -1,0 +1,45 @@
+# Ensaio sem iniciar o jogo. Soltar B1 antes de 3 s para continuar.
+inicio:
+clear
+read r0 keys
+read r1 pot1
+read r2 pot2
+read r3 a3
+bar blue r1
+bar green r2
+held b1 um
+held b2 dois
+held b3 tres
+held b4 quatro
+held b5 cinco
+set r4 0
+goto espera
+um:
+led 1 1
+ifge r4 1 espera
+tone 400 120
+goto toque
+dois:
+led 2 1
+ifge r4 1 espera
+tone 600 120
+goto toque
+tres:
+led 3 1
+ifge r4 1 espera
+tone 800 120
+goto toque
+quatro:
+led 4 1
+ifge r4 1 espera
+tone 1000 120
+goto toque
+cinco:
+led 5 1
+ifge r4 1 espera
+tone 1200 120
+toque:
+set r4 1
+espera:
+wait 25
+goto inicio

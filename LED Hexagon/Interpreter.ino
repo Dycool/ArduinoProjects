@@ -14,6 +14,7 @@ const byte ring[] = {4, 5, 8, 9, 7, 6};
 const byte button = 2, piezo = 10;
 byte face = 5;
 bool seeded;
+bool song;
 unsigned long lastPress;
 
 bool valid(const Instruction &cmd) {
@@ -41,8 +42,10 @@ bool receiveProgram() {
   uint16_t crc = 0xffff;
   for (size_t i = 0; i < size; i++) crc = _crc_xmodem_update(crc, data[i]);
   if (crc != word(header[3], header[2])) return false;
+  song = true;
   for (byte i = 0; i < count; i++) {
     if (!valid(program[i])) return false;
+    if (program[i].op != 'N' && program[i].op != 'W') song = false;
   }
   if (header[0] == 'V') count = 0;
   return true;
@@ -64,7 +67,12 @@ void setup() {
   } while (true);
 }
 
-// Track a continuous hold across instructions, independently of dice presses.
+void stopProgram() {
+  count = 0;
+  noTone(piezo);
+  for (byte pin = 3; pin <= 10; pin++) digitalWrite(pin, LOW);
+}
+
 bool stopRequested() {
   static bool holding = false;
   static unsigned long heldSince;
@@ -74,18 +82,64 @@ bool stopRequested() {
     holding = true;
     heldSince = millis();
   } else if (millis() - heldSince >= 3000UL) {
-    count = 0;
-    noTone(piezo);
-    for (byte pin = 3; pin <= 10; pin++) digitalWrite(pin, LOW);
+    stopProgram();
     return true;
   }
   return false;
 }
 
-bool waitMs(uint16_t duration) {
+// Keep debounce state across note boundaries.
+bool songPressed() {
+  static bool raw, down;
+  static unsigned long changed;
+  unsigned long now = millis();
+  bool pressed = digitalRead(button) == LOW;
+  if (pressed != raw) {
+    raw = pressed;
+    changed = now;
+  }
+  if (raw != down && now - changed >= 25) {
+    down = raw;
+    return down;
+  }
+  return false;
+}
+
+bool pauseSong() {
+  unsigned long tapped = millis();
+  bool resumePending = false;
+  while (!stopRequested()) {
+    unsigned long now = millis();
+    if (songPressed()) {
+      if (now - tapped <= 400) {
+        stopProgram();
+        return false;
+      }
+      tapped = now;
+      resumePending = true;
+    }
+    // Wait out the double tap before sounding a paused note again.
+    if (resumePending && now - tapped > 400 && digitalRead(button) == HIGH) return true;
+  }
+  return false;
+}
+
+bool waitMs(uint16_t duration, const Instruction *note) {
   unsigned long start = millis();
   while (millis() - start < duration) {
     if (stopRequested()) return false;
+    if (!song || !songPressed()) continue;
+    unsigned long pauseStart = millis();
+    if (note) {
+      noTone(piezo);
+      digitalWrite(note->pin, LOW);
+    }
+    if (!pauseSong()) return false;
+    start += millis() - pauseStart;
+    if (note) {
+      digitalWrite(note->pin, HIGH);
+      tone(piezo, note->a);
+    }
   }
   return true;
 }
@@ -124,7 +178,7 @@ void roll(uint16_t first, uint16_t last) {
   byte steps = 18 + (random(6) + 6 - face) % 6;
   for (byte i = 0; i < steps; i++) {
     uint16_t interval = first + uint32_t(last - first) * i * i / ((steps - 1) * (steps - 1));
-    if (!waitMs(interval)) return;
+    if (!waitMs(interval, nullptr)) return;
     advance();
   }
 }
@@ -136,7 +190,7 @@ void loop() {
     case 'L':
       digitalWrite(cmd.pin, cmd.a);
       break;
-    case 'W': waitMs(cmd.a); break;
+    case 'W': waitMs(cmd.a, nullptr); break;
     case 'U':
     case 'P': {
       byte target = cmd.op == 'U' ? HIGH : LOW;
@@ -156,7 +210,7 @@ void loop() {
     case 'N':
       digitalWrite(cmd.pin, HIGH);
       tone(piezo, cmd.a);
-      if (!waitMs(cmd.b)) return;
+      if (!waitMs(cmd.b, &cmd)) return;
       noTone(piezo);
       digitalWrite(cmd.pin, LOW);
       break;

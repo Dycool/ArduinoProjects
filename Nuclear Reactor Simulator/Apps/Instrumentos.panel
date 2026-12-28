@@ -1,0 +1,18 @@
+# Quatro instrumentos. A saída de diagnóstico fica desativada no painel compacto.
+loop:
+read r0 pot1
+read r1 pot2
+read r2 light
+read r3 temp
+bar red r0
+bar blue r1
+bar green r2
+bar yellow r3
+voltage r0
+servo r1
+on b5 sinal
+wait 40
+goto loop
+sinal:
+play r0 120
+goto loop

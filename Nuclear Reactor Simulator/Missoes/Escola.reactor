@@ -1,0 +1,18 @@
+# Treino de 90 segundos. Começa com os comandos perto de 40%.
+auto 0
+charges 5
+target 30
+wait 25
+target 40
+wait 10
+fault 2
+wait 20
+sun 10
+wait 10
+target 50
+wait 24
+ifmatch premio
+scram
+premio:
+bonus 100
+scram

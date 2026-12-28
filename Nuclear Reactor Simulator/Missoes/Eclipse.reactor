@@ -1,0 +1,22 @@
+# Turnos de 60 s. O tempo de resposta determina o próximo pedido.
+auto 2
+inicio:
+target 40
+wait 20
+sun 15
+fault 1
+wait 12
+ifrisk 65 aliviar
+ifdebt 60 aliviar
+target 60
+wait 28
+ifmatch premio
+goto inicio
+premio:
+bonus 35
+goto inicio
+aliviar:
+target 30
+charges 2
+wait 28
+goto inicio

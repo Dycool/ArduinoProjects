@@ -1,2 +1,4 @@
 # Machine-specific AVR compiler paths
 /.clangd
+
+/LED Hexagon/SongConverter/

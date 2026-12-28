@@ -1,0 +1,10 @@
+# r0 = temperatura em graus, r1 = luz em %, r2 e r3 = ADC / 4.
+inicio:
+read r0 temp
+read r1 light
+read r2 a4
+read r3 a1
+bar red r0
+bar yellow r1
+wait 100
+goto inicio
