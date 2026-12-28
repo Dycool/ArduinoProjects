@@ -4,30 +4,21 @@ Jogo de gestão de um reator fictício para **Arduino Uno R3** com uma breadboar
 
 [Como jogar a primeira partida](ComoJogar.md) · No dashboard, usa **Como jogar** ou F1.
 
-[Montagem completa](montagem.png) · [16 fios entre o Uno e a breadboard](ligacoes.png) · [Esquema elétrico](esquema.svg) · [Cálculos e modelo do jogo](Engenharia.md) · [Criar programas em RAM](Programar.md)
+[Montagem completa](montagem.png) · [Ligações ao Uno](ligacoes.png) · [Esquema elétrico](esquema.svg) · [Cálculos e modelo do jogo](Engenharia.md) · [Criar programas em RAM](Programar.md)
 
-## Sensores reais · firmware atual
+## Painel com sensores reais
 
-O diagrama de 16 fios abaixo mostra a base. Para usar os sensores reais são necessárias mais duas ligações ao Uno. Na versão atual mantém D6 em A16. Nos diagramas anteriores troca A1 por A2 (F26) e A2 por A3 (J16). A1 recebe a luz e A5 controla o piezo. O desenho antigo do piezo em D11 não se aplica. Desliga USB e pilha antes de mexer.
+| Pino do Uno | Destino | Função |
+|---|---|---|
+| A0 | F18 | Potência |
+| A1 | G30 | Luz |
+| A2 | F26 | Refrigeração |
+| A3 | J16 | Botões B2 a B5 |
+| A4 | I22 | Temperatura |
+| A5 | + do piezo | Som. O terminal − regressa por A7, R13 e R12 até N3. |
+| D6 | A16 | B1 independente |
 
-- **A1 recebe luz** do grupo F30–J30, onde está o emissor. Com fio macho–macho usa G30. Com ficha fêmea podes retirar R14 de C10 e C13, pôr uma perna em G30 e encaixar a outra na ficha do fio que vai para A1. Mantém o metal afastado dos restantes terminais.
-- **A4 recebe temperatura** da perna central do TMP36. Com fio macho–macho usa I22. Com ficha fêmea liga-a diretamente à perna central fora de G22, apenas se encaixar firmemente. Conserva as pernas exteriores em G21 e G23, face plana para a fila A. Nunca deixes os terminais encostados.
-- **Piezo** liga o + ao A5 do Uno. Liga o − pelo cabo preto a A7 ou C7 da breadboard. Mantém R13 entre B7 e B4. Muda R12 para C4–N3. As duas resistências de 220 Ω ficam em série até à massa. Retira D11–B1. Não ligues o sensor de luz a A5.
-
-No menu, tapa o sensor 3 s e prime B3. Descobre-o e aguarda 3 s antes de iniciar com B5. Sem contraste suficiente usa-se a leitura direta de luz. A temperatura fora de 5–45 °C gera aviso e o jogo assume 23 °C. Para verificar os sinais usa `python panel.py Apps/Sensores.panel` e observa A1 e A4 no dashboard se carregares a aplicação através dele.
-
-## Montagem anterior de 16 fios · antes da troca de A1 e A2
-
-**Instala o firmware atual antes de ligar B1 a D6.** A versão antiga usa D6 como saída. Se mudares de firmware, retira primeiro o fio de D6 com a alimentação desligada. Nunca ligues uma saída diretamente a um botão que fecha para a massa.
-
-Para adaptar o painel anterior, desliga USB e pilha. Conserva as pontas no Uno e muda apenas as da breadboard. Se existirem W30, W35 ou W45, retira-os primeiro. A3, A4 e A5 ficam livres. A matriz e as 28 pontes locais mantêm-se.
-
-| Fio | Mantém no Uno | Tira de | Coloca em | Função |
-|---|---|---|---|---|
-| W44 | A2 | I22 | **J16** | B2 a B5 por tensão |
-| W47 | D6 | B10 | **A16** | B1 independente |
-
-Os dois furos têm o número 16, em metades diferentes. J16 fica junto a J17, à esquerda do primeiro potenciómetro. Inclina o corpo de R6 para a esquerda, mantendo as pontas em I16 e P13 e sem tocar em outros terminais. H16 e J16 são equivalentes. Usa só um deles. Se um cabo não chegar, aproxima o Uno sem esticar os fios. Volta a ligar com os botões soltos. O TMP36, o fototransístor e o filtro de diagnóstico podem ficar montados. O programa simula a temperatura e a luz. A oficina identifica a avaria nos LEDs.
+**D6 é uma entrada.** Desliga o USB e a pilha e retira o fio de D6 antes de instalar firmware antigo que use D6 como saída. D11 fica livre. A16 e J16 estão em lados opostos da ranhura. A7 é um furo da breadboard. N3 é o terceiro furo do barramento azul inferior, ligado à massa.
 
 ## Antes de começar
 
@@ -56,6 +47,8 @@ Os 100 furos compridos junto aos bordos formam quatro barramentos. Dá a cada um
 
 **Nunca unas S a N nem P a Z.** Os únicos barramentos de alimentação são P e N. Os pontos roxos identificam fios que saem da breadboard. Um cruzamento de traços representa fios a alturas diferentes. Só os furos indicados devem fazer contacto.
 
+Para regenerar os dois PNG a partir das tabelas, instala `resvg-py` e executa `python diagramas.py` nesta pasta.
+
 O pino **Uno D13** vai ao barramento Z. O **furo D13** pertence à fila D, coluna 13, e fica sem sinal de diagnóstico. O mesmo cuidado aplica-se a A0…A5 do Uno, à designação B1 do botão e às referências de peças como C1. Na tabela, tudo o que estiver na coluna dos terminais sem o prefixo “Uno” ou “Piezo” é um furo.
 
 ## Verificação a seco
@@ -63,11 +56,11 @@ O pino **Uno D13** vai ao barramento Z. O **furo D13** pertence à fila D, colun
 1. **Multímetro.** Fio preto em COM e vermelho em V/Ω. Com a placa sem alimentação, seleciona continuidade e toca com uma ponta na outra. O apito indica um caminho condutor. Verifica A1–E1 e F1–J1. A1–F1 e A1–A2 devem ficar abertos. Verifica 1–25 em cada barramento e isolamento entre barramentos. Se uma linha tiver uma interrupção a meio, liga os dois segmentos da mesma letra com um fio extra em furos livres. Confirma novamente. A contagem abaixo assume linhas contínuas.
 2. **Espaço.** Experimenta primeiro os cinco botões B–E e os dois potenciómetros na fila J, ainda sem fios. Cada botão deve ter dois pares ligados internamente, com espaçamento compatível com 5,08 × 7,62 mm. Os centros de botões vizinhos distam 7,62 mm. O corpo de um botão de 6 mm cabe neste passo. Se não encaixar sem esforço, retira-o e confirma a orientação com continuidade. Não uses os furos de C e D tapados pelos botões. Os eixos dos potenciómetros estão separados 20,32 mm. Insere os terminais na borda com o corpo a sair para cima da placa. Se os knobs se tocarem ou taparem a luz, usa só os eixos. Os potenciómetros azuis ocupam as filas F a J. Coloca a perna isolada na fila J e as duas exteriores na fila F. Antes de encaixar o corpo, prepara os fios nos furos livres das filas J e F. Os três furos da fila F ficam lado a lado, com o fio do cursor ao centro. Confirma o encaixe sem forçar nem dobrar as pernas.
 3. **LEDs.** Os centros horizontais ficam separados 7,62 mm. Nas filas F e E deixa os corpos centrados sobre as próprias filas, sem os inclinar para a ranhura. Em J e A abre as pernas para alcançar a linha exterior. Dobra suavemente a alguns milímetros do plástico, com folga vertical para passar sobre a linha de alimentação. Os símbolos no desenho estão deslocados para tornar visíveis os furos. Confirma também espaço para os dois condensadores e conserva os terminais compridos até acabar o ensaio.
-4. **Fios.** Separa 16 ligações ao Uno, 28 pontes locais e os dois fios macho–fêmea do piezo. Reserva os mais compridos para A0–A2 e alimentação. Usa os cabos compridos vermelho e preto em W02 e W01 se ambas as pontas encaixarem. Evita cobre exposto fora dos furos.
+4. **Fios.** Reserva 17 ligações do Uno à breadboard, 28 pontes locais e o fio preto do retorno do piezo. O positivo do piezo encaixa diretamente em A5. Reserva os mais compridos para A0–A4 e alimentação. Usa os cabos compridos vermelho e preto em W02 e W01 se ambas as pontas encaixarem. Evita cobre exposto fora dos furos.
 5. **Alcance.** Faz uma prova de alcance com os fios ao lado das peças. As tabelas dão a distância reta aproximada entre furos, sem curvas, alturas ou pernas de inserção. Para estimar os fios externos coloca o Uno por baixo do bordo A, USB para a direita, conector digital virado para a breadboard, D0 aproximadamente debaixo da coluna 16 e a 10 mm da fila Z. A posição na base pode mudar estas distâncias. Deixa margem para contornar teclas e levantar componentes. Se os fios não chegarem, aproxima e roda o Uno, ou usa uma ponte intermédia numa coluna completamente livre como A20–E20 **apenas se os furos estiverem acessíveis**. Verifica isolamento antes. Não estiques as pernas das peças nem unas dois contactos à força.
 6. **Resistências.** Mede-as fora do circuito em Ω. Separa 5 × 560 Ω, 5 × 220 Ω, 1 × 1 kΩ, 1 × 10 kΩ e 2 × 4,7 kΩ. Uma resistência limita a corrente nos dois sentidos. Os condensadores eletrolíticos e LEDs têm polaridade. A faixa lateral do condensador indica o negativo. Usa apenas condensadores com tensão nominal superior a 5 V.
 
-O mapa utiliza 177 furos distintos. Foi verificada a continuidade prevista de cada um dos 31 nós, incluindo os pares internos dos botões. A tabela segue as camadas da imagem. Começa pelos componentes mais baixos de cada zona, deixando os fios compridos para o fim. Monta inicialmente os fios do Uno só do lado da breadboard.
+O mapa utiliza 177 furos distintos com R14 e C2 no filtro. Foi verificada a continuidade prevista de cada um dos nós, incluindo os pares internos dos botões. A tabela segue as camadas da imagem. Começa pelos componentes mais baixos de cada zona, deixando os fios compridos para o fim. Monta inicialmente os fios do Uno só do lado da breadboard.
 
 ### Identificar as resistências da imagem
 
@@ -95,7 +88,7 @@ Os potenciómetros são divisores de tensão. As extremidades ficam em GND e 5 V
 | W36 · Cursor | Uno A0 → F18 |  | 86 mm |
 | W37 · +5 V | J19 → P16 |  | 7 mm |
 | Refrigeração | F25 → J26 → F27 | GND · cursor · +5 V. Perna isolada na fila J. | — |
-| W38 · Cursor | Uno A1 → F26 |  | 87 mm |
+| W38 · Cursor | Uno A2 → F26 |  | 87 mm |
 | W39 · +5 V | J27 → P22 |  | 7 mm |
 | W40 · Massa principal | J17 → N13 | Contornar as teclas. | 35 mm |
 | W41 · Massa do sensor | J23 → N19 |  | 35 mm |
@@ -103,7 +96,7 @@ Os potenciómetros são divisores de tensão. As extremidades ficam em GND e 5 V
 
 ### 2 · Botões e escada de resistências
 
-Monta os cinco botões na metade inferior. Para B1, B16 e E16 têm continuidade permanente, B18 e E18 também. B16 só se liga a B18 ao carregar. Repete a verificação nas outras quatro colunas de teclas. Com a alimentação desligada, encaixa primeiro os cinco botões até ficarem assentes. Não prendas fios debaixo deles nem os forces entre teclas. Com a fila A em baixo, leva W31 e W32 pela esquerda de B1 e W33 e W34 pela direita de B5. Faz arcos com os fios isolados acima dos componentes fixos ou pelo exterior da placa. Mantém os êmbolos livres e testa se todos voltam a subir. A tabela indica a distância em linha reta. Para os desvios, escolhe fios mais compridos e dá prioridade a W32 e W33. R6 mantém A2 alto em repouso. As três resistências seguintes criam tensões diferentes consoante a tecla. R8 passa em arco por cima das ligações isoladas, junto ao bordo superior. R9 liga G24 a G28. Dobra as pernas para deixar o corpo junto à ranhura central, livre de P2 e dos botões. Deixa F24 e F28 acessíveis. W34 liga F28 a A28 pelo lado direito de B5. Se já montaste a versão anterior, desliga a alimentação e retira primeiro a ponte I28–N24. Muda também R11 e C1 como indicado na etapa 5. A metade F–J da coluna 28 passa a ser o sinal de B5 e não pode ficar ligada à massa. F26 e J26 pertencem ao cursor de P2. O SCRAM usa uma entrada dedicada com resistência interna. Ao montar, deixa os botões soltos.
+Monta os cinco botões na metade inferior. Para B1, B16 e E16 têm continuidade permanente, B18 e E18 também. B16 só se liga a B18 ao carregar. Repete a verificação nas outras quatro colunas de teclas. Com a alimentação desligada, encaixa primeiro os cinco botões até ficarem assentes. Não prendas fios debaixo deles nem os forces entre teclas. Com a fila A em baixo, leva W31 e W32 pela esquerda de B1 e W33 e W34 pela direita de B5. Faz arcos com os fios isolados acima dos componentes fixos ou pelo exterior da placa. Mantém os êmbolos livres e testa se todos voltam a subir. A tabela indica a distância em linha reta. Para os desvios, escolhe fios mais compridos e dá prioridade a W32 e W33. R6 mantém A3 alto em repouso. As três resistências seguintes criam tensões diferentes consoante a tecla. R8 passa em arco por cima das ligações isoladas, junto ao bordo superior. R9 liga G24 a G28. Dobra as pernas para deixar o corpo junto à ranhura central, livre de P2 e dos botões. Deixa F24 e F28 acessíveis. W34 liga F28 a A28 pelo lado direito de B5. Se já montaste a versão anterior, desliga a alimentação e retira primeiro a ponte I28–N24. Muda também R11 e C1 como indicado na etapa 5. A metade F–J da coluna 28 passa a ser o sinal de B5 e não pode ficar ligada à massa. F26 e J26 pertencem ao cursor de P2. O SCRAM usa uma entrada dedicada com resistência interna. Ao montar, deixa os botões soltos.
 
 | Peça ou fio | Terminais pela ordem de montagem | Função ou orientação | Mín. geométrico |
 |---|---|---|---:|
@@ -126,7 +119,7 @@ Monta os cinco botões na metade inferior. Para B1, B16 e E16 têm continuidade 
 | R7 · 220 Ω | G16 → G20 | Degrau do teclado | — |
 | R8 · 220 Ω | J20 → J24 | Degrau do teclado | — |
 | R9 · 220 Ω | G24 → G28 | Degrau do teclado | — |
-| W44 · Teclas B2 a B5 | Uno A2 → J16 | Escada de resistências | 96 mm |
+| W44 · Teclas B2 a B5 | Uno A3 → J16 | Escada de resistências | 96 mm |
 
 ### 3 · Matriz de LEDs e retornos
 
@@ -189,9 +182,9 @@ A perna comprida é o ânodo. O lado plano do invólucro costuma indicar o cáto
 | Amarelo 4 | A11 → Z9 | Primeiro ânodo (+), depois cátodo (−). | — |
 | Amarelo 5 | A14 → Z11 | Primeiro ânodo (+), depois cátodo (−). | — |
 
-### 5 · Piezo e componentes opcionais
+### 5 · Sensores e som
 
-Só o piezo comunica com o Uno nesta etapa. As linhas de TMP36, W43, fototransístor, R10, R11, C1, R14 e C2 documentam peças que podes deixar no sítio. Se começares de raiz podes omiti-las.
+R14 e C2 pertencem ao antigo filtro de diagnóstico. Podem ficar montados, sem sinal do Uno. Se precisares de ligar A1 com uma ficha fêmea, retira R14 de C10 e C13 e usa-a em série entre G30 e a ficha. Confirma o contacto e separa as pernas expostas.
 
 Confirma primeiro a referência TMP36 no encapsulamento. Com a face plana voltada para ti, pernas para baixo, a sequência da esquerda para a direita é alimentação, saída e massa. Na placa, a face plana olha para a fila A. Usa a pinagem do fabricante para distinguir coletor e emissor do fototransístor. Se a identificação for incerta, faz o ensaio limitado por R10 e R11 descrito mais abaixo. Afasta a janela do sensor dos LEDs. R11 liga H30 a H23. Contorna P2 pelo lado da fila J, sem tocar em R8 ou R10. F23 e H23 partilham a massa de J23. Coloca C1 com o positivo em F30 e a faixa negativa em F23. Deixa espaço entre as pernas de C1 e R9. Inclina C1 para a ranhura e C2 para o exterior, à direita do LED 20. Os seus terminais devem ficar separados.
 
@@ -203,21 +196,22 @@ Confirma primeiro a referência TMP36 no encapsulamento. Com a face plana voltad
 | R10 · 4,7 kΩ | I29 → P25 | Limite do coletor | — |
 | R11 · 10 kΩ | H30 → H23 | Emissor à massa | — |
 | C1 · 100 µF | F30 → F23 | + em F30, faixa − em F23. Filtra a luz. | — |
-| R12 · 220 Ω | C1 → C4 | Proteção do piezo | — |
+| W45 · Luz | Uno A1 → G30 | Emissor | 92 mm |
+| W48 · Temperatura | Uno A4 → I22 | Saída do TMP36 | 94 mm |
+| R12 · 220 Ω | N3 → C4 | Retorno à massa | — |
 | R13 · 220 Ω | B4 → B7 | Em série com R12 | — |
-| W46 · Som | Uno D11 → B1 |  | 71 mm |
-| Piezo · vermelho | C7 → Piezo + | Fio macho-fêmea. Fêmea no terminal + do piezo, fora da placa. | — |
-| Piezo · preto | N8 → Piezo − | Fio macho-fêmea. Fêmea no outro terminal. Manter as pernas separadas. | — |
+| W46 · Som | Uno A5 → Piezo + | Perna positiva diretamente no Uno | — |
+| Piezo · preto | A7 → Piezo − | Ficha fêmea no negativo | — |
 | R14 · 4,7 kΩ | C10 → C13 | Filtro do ponto de teste | — |
 | C2 · 100 µF | B13 → N14 | + em B13, faixa − em N14. Corpo voltado para fora. | — |
 
-**Onde está o piezo?** Fica ao lado da breadboard sobre a base de plástico. Encaixa a ficha fêmea vermelha no pino + e a preta no outro pino. As pontas macho vão respetivamente para C7 e N8. Se os terminais do piezo forem demasiado finos para as fichas, usa dois grupos de cinco furos ainda isolados. Por exemplo, com passo de 10 mm e pernas flexíveis, experimenta A17 e A20 com o corpo para fora do bordo e duas pontes E17–C7 e E20–N8. Confirma a acessibilidade e isolamento antes de inserir. Este recurso alternativo ocupa as colunas 17 e 20 inferiores e acrescenta dois fios. O som sai do orifício do piezo. Deixa-o desimpedido.
+**Piezo junto ao Uno.** O terminal + entra em A5 e o − liga ao fio preto que termina em A7. Se preferires C7, substitui apenas A7 por C7. Ambos partilham a ligação interna com B7. O retorno passa por R13, B4–C4 e R12 até N3. Mantém D12 em C3 para os LEDs verdes.
 
 ## Primeira ligação e diagnóstico
 
 1. **Sem energia**, confirma os resistores, orientações e cada ponta da tabela. A escala de continuidade deve confirmar P20–P13, N23–N21, S1–S16 e Z1–Z16. Entre P e N não deve existir curto permanente. Um condensador a carregar pode produzir uma indicação momentânea. Verifica que nenhum terminal nu toca no vizinho, em particular onde R1–R5, R11 e C2 atravessam outros grupos.
 2. **Alimenta só as redes passivas primeiro.** Com o USB desligado, liga W01 e W02 ao Uno. Mantém desligados do Uno os fios de sinal. Liga o USB. Seleciona tensão contínua V⎓, escala acima de 5 V, preto em N21 e vermelho num furo livre P. Espera aproximadamente 5 V. Se houver queda acentuada, cheiro ou aquecimento, desliga imediatamente. Para estas medições o cabo vermelho fica em V/Ω. A entrada A/mA em paralelo entre 5 V e massa cria um curto.
-3. **Testa os controlos antes da ligação das entradas.** Com a ponta preta em N21, mede na ponta livre de W36 e depois na de W38, ainda desligadas do Uno. Cada comando deve percorrer aproximadamente 0 V até à tensão P. Se o sentido estiver invertido, troca apenas os extremos do potenciómetro com a placa desligada, respeitando a distribuição das massas. Se montaste os sensores opcionais, podes medi-los localmente. Em H22, 0,75 V corresponde a cerca de 25 °C para um TMP36. Em I30 a luz deve elevar a tensão, e a sombra deve baixá-la ao fim de 2–3 segundos. Se variar pouco, confirma a identificação do fototransístor e a ligação do emissor. Desliga antes de o reposicionar. A corrente fica limitada por R10 e R11.
+3. **Testa os controlos antes da ligação das entradas.** Com a ponta preta em N21, mede na ponta livre de W36 e depois na de W38, ainda desligadas do Uno. Cada comando deve percorrer aproximadamente 0 V até à tensão P. Se o sentido estiver invertido, troca apenas os extremos do potenciómetro com a placa desligada, respeitando a distribuição das massas. Podes medir os sensores localmente. Em H22, 0,75 V corresponde a cerca de 25 °C para um TMP36. Em I30 a luz deve elevar a tensão, e a sombra deve baixá-la ao fim de 2–3 segundos. Se variar pouco, confirma a identificação do fototransístor e a ligação do emissor. Desliga antes de o reposicionar. A corrente fica limitada por R10 e R11.
 4. **Escada dos botões.** Antes de ligar W44, mede J16. Com alimentação de 5,00 V, espera 5,00 V em repouso, 0 V com B2, 0,90 V com B3, 1,53 V com B4 e 1,99 V com B5. Usa só uma destas quatro teclas de cada vez. B1 pode ser premido separadamente. No circuito desligado, B1 deve unir A16 a N apenas quando carregado.
 5. **Desliga o USB**, termina os fios de sinal e volta a ligar. Deixa todos os botões soltos no primeiro segundo. B4 abre o ensaio. B3 avança um LED, B2 recua. O primeiro é vermelho. Percorre as 20 posições. B5 sai. Se ficar uma barra inteira apagada, verifica o retorno dessa cor. Se falhar a mesma posição nas quatro cores, verifica o resistor e a ponte G–D da coluna. Desliga antes de corrigir.
 6. **Mede a queda direta de cada cor no ensaio.** Em vez de tentar tocar nas pernas encostadas, usa furos livres das mesmas redes. Para o primeiro LED de cada barra usa a ponta vermelha em H2. Ponta preta em S2, I3, B3 ou Z2 para vermelho, azul, verde ou amarelo respetivamente. Anota Vf. Para calcular a corrente usa a ponta vermelha em G1 e a preta em H2, mede a queda em R1 e divide por 560. Por exemplo, 2,8 V / 560 Ω = 5 mA. Se faltar uma cor, confirma o sentido do LED e testa-o sozinho. Fora do ensaio o multímetro vê a média dos impulsos.
@@ -225,11 +219,11 @@ Confirma primeiro a referência TMP36 no encapsulamento. Com a face plana voltad
 
 ## Primeira partida
 
-1. No menu, a barra vermelha segue a potência e a azul segue a refrigeração. A verde indica a dificuldade com 1, 2 ou 3 LEDs. B2 alterna entre iniciação, operador e veterano. O arranque inicial é em operador. A amarela mostra a luz simulada, com um LED por cada 20%.
-2. B3 percorre os níveis de luz simulada de 20 a 100%. O valor inicial é 60%. A temperatura ambiente varia automaticamente entre 22 e 26 °C.
+1. No menu, a barra vermelha segue a potência e a azul segue a refrigeração. A verde indica a dificuldade com 1, 2 ou 3 LEDs. B2 alterna entre iniciação, operador e veterano. O arranque inicial é em operador. A amarela mostra a luz real. Se piscar toda rapidamente, verifica o TMP36.
+2. Tapa o fototransístor durante 3 segundos e prime B3. Descobre-o e aguarda 3 segundos. B5 memoriza o nível claro no arranque. Se a diferença for inferior a 25 contagens o jogo usa a leitura direta. Para testar, abre [Sensores](Apps/Sensores.panel) em RAM no dashboard.
 3. Roda a potência para o mínimo (até 5%) e a refrigeração para perto de metade (mínimo 20%). Prime B5. Um tom grave de recusa indica que tens de corrigir os comandos. A animação dura 3 s. Para o primeiro pedido em operador, experimenta potência a meio e refrigeração entre 40 e 50%. Espera pelo aquecimento antes de corrigir.
 4. **Segue a barra verde.** Durante 0,55 s a cada 2,4 s aparece um único ponto na posição 1, 2, 3, 4 ou 5. O pedido é, respetivamente, 30, 40, 50, 60 ou 70 MW. No resto do intervalo a barra mostra a produção em passos de 20 MW. Um corte breve de brilho indica que atingiste a tolerância. Se aparecer o padrão 1–3–5 a piscar a verde, a dívida à rede já atingiu 70%. Ajusta a produção para a reduzir.
-5. **Vigia o núcleo.** Os cinco vermelhos entram aos 45, 65, 80, 95 e 108 °C simulados. A barra azul indica caudal, 20% por LED até encher. Os amarelos entram às 30, 55, 75, 95 e 105 unidades de pressão. Uma pulsação amarela 1–3–5 indica um evento solar. O calor adicional depende do nível de luz escolhido no menu. Uma luz vermelha total intermitente com alarme indica risco de pelo menos 70%.
+5. **Vigia o núcleo.** Os cinco vermelhos entram aos 45, 65, 80, 95 e 108 °C simulados. A barra azul indica caudal, 20% por LED até encher. Os amarelos entram às 30, 55, 75, 95 e 105 unidades de pressão. Uma pulsação amarela 1–3–5 indica um evento solar. Tapa o fototransístor durante o evento para reduzir o calor adicional. Uma luz vermelha total intermitente com alarme indica risco de pelo menos 70%.
 6. **Sobrevive e pontua.** Ganhas pontos pela produção e por manter o pedido. A tolerância diminui e os eventos aceleram com o tempo. A bomba acima de 92% durante cerca de 25 s seguidos pode avariar. Reduz a potência antes de esgotar os recursos. Os danos de sobreaquecimento e sobrepressão acumulam-se até ao fim da partida.
 
 | Comando em jogo | Efeito |

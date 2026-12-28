@@ -2,3 +2,27 @@
 /.clangd
 
 /LED Hexagon/SongConverter/
+
+# Python caches and local environments
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Arduino and AVR build outputs
+build/
+*.ino.hex
+*.ino.with_bootloader.hex
+*.ino.elf
+*.ino.eep
+*.ino.map
+*.o
+*.d.tmp
+
+# Local previews and OS metadata
+.preview.png
+.DS_Store
+Thumbs.db
+Desktop.ini
